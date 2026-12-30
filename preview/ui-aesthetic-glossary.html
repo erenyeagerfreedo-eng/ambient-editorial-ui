@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UI 高级感名词 × 视觉效果对照实验室</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #F4F5F8;
+      --card: #FFFFFF;
+      --foreground: #111622;
+      --muted-foreground: #5D667A;
+      --border: rgba(17, 22, 34, 0.10);
+      --card-border: rgba(17, 22, 34, 0.07);
+      --primary: #111622;
+      --primary-foreground: #FFFFFF;
+      --success: #15803D;
+      --error: #DC2626;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0A0D14;
+        --card: #121621;
+        --foreground: #F3F6FB;
+        --muted-foreground: #9AA6BE;
+        --border: rgba(255, 255, 255, 0.11);
+        --card-border: rgba(255, 255, 255, 0.07);
+        --primary: #F3F6FB;
+        --primary-foreground: #0A0D14;
+        --success: #4ADE80;
+        --error: #F87171;
+      }
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .serif { font-family: Georgia, "Palatino Linotype", "Songti SC", "STSong", serif; }
+    .btn-press { transition: transform 140ms ease, opacity 140ms ease, background-color 180ms ease; }
+    .btn-press:active { transform: scale(0.96); }
+    .hotspot-dot {
+      position: absolute;
+      z-index: 30;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease;
+    }
+    .hotspot-dot:hover { transform: scale(1.12); }
+    .hotspot-dot.active {
+      transform: scale(1.18);
+      box-shadow: 0 0 0 5px rgba(43, 92, 230, 0.28), 0 6px 14px -4px rgba(0,0,0,0.35);
+    }
+    .anatomy-zone {
+      transition: outline-color 200ms ease, box-shadow 220ms ease;
+      outline: 2px dashed transparent;
+      outline-offset: 2px;
+    }
+    .anatomy-zone.highlighted {
+      outline-color: #2B5CE6;
+      box-shadow: 0 0 0 4px rgba(43, 92, 230, 0.14);
+    }
+    .paper-grain-light {
+      background-color: #F6F4EF;
+      background-image:
+        repeating-linear-gradient(0deg, rgba(28, 25, 23, 0.018) 0px, rgba(28, 25, 23, 0.018) 1px, transparent 1px, transparent 3px),
+        repeating-linear-gradient(90deg, rgba(28, 25, 23, 0.014) 0px, rgba(28, 25, 23, 0.014) 1px, transparent 1px, transparent 4px);
+    }
+    .phone-anatomy {
+      width: 326px;
+      height: 646px;
+      border-radius: 42px;
+      padding: 9px;
+      background: #17181C;
+      box-shadow: 0 26px 54px -22px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.14) inset;
+    }
+    @media (max-width: 400px) {
+      .phone-anatomy { width: 100%; max-width: 320px; height: 620px; border-radius: 36px; }
+    }
+    .copy-toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      transition: opacity 220ms ease, transform 220ms ease;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-[1160px] mx-auto px-4 sm:px-6 py-6 space-y-8">
+    <header class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-[var(--border)]">
+      <div class="space-y-1.5">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-xs font-mono px-2.5 py-0.5 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">Visual Glossary · 设计名词图解</span>
+          <span class="text-xs text-[var(--muted-foreground)]">看图认名词 · 点一下直接复制给 AI</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-semibold tracking-tight">UI 高级感名词 × 视觉效果对照实验室</h1>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">不再只能说“不够高级”——点击手机上的编号、对比正反例画面，立刻知道每个词到底指哪一像素。</p>
+      </div>
+      <div class="flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--card)] p-1 text-xs shrink-0 self-start md:self-auto">
+        <button id="themeLightBtn" onclick="setPhoneTheme('light')" class="px-3 py-1.5 rounded-full font-medium cursor-pointer btn-press">浅白模式</button>
+        <button id="themeDarkBtn" onclick="setPhoneTheme('dark')" class="px-3 py-1.5 rounded-full font-medium cursor-pointer btn-press">深黑模式</button>
+      </div>
+    </header>
+
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <div>
+          <h2 class="text-base font-semibold">一、全景定位解剖图（点击 ①～⑥ 看局部高亮）</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">左侧是方案一「光晕融合」真实结构，点哪个圆点，右侧就解释哪个部位的专业名词与精确参数。</p>
+        </div>
+        <div id="hotspotPills" class="flex items-center gap-1.5 flex-wrap"></div>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-[360px_1fr] gap-6 items-center">
+        <div class="flex justify-center"><div id="anatomyPhoneHost" class="phone-anatomy"></div></div>
+        <div id="anatomyDetailHost" class="space-y-4"></div>
+      </div>
+    </section>
+
+    <section class="space-y-4">
+      <div class="space-y-1">
+        <h2 class="text-base sm:text-lg font-semibold">二、6 组「❌ 常见 AI 味 vs ✅ 高级感」直观对照</h2>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">一眼看懂为什么以前觉得“割裂/廉价”，点每组右下角按钮即可复制该效果的精准提示词。</p>
+      </div>
+      <div id="comparisonsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-6 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[var(--card-border)]">
+        <div>
+          <h2 class="text-base font-semibold">三、万能审美提示词拼接器</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">勾选你想要的效果，自动拼成一段别的 AI 100% 听得懂的 UI 重构指令。</p>
+        </div>
+        <button onclick="copyGeneratedPrompt()" class="px-4 py-2 rounded-full text-xs font-semibold cursor-pointer btn-press bg-[var(--primary)] text-[var(--primary-foreground)] shrink-0 self-start sm:self-auto">一键复制整段提示词</button>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <span class="text-[var(--muted-foreground)] font-medium mr-1">主风格：</span>
+        <button data-style="aurora" onclick="setBuilderStyle('aurora')" class="builder-style-btn px-3 py-1.5 rounded-full border cursor-pointer btn-press font-medium">方案 A · 光晕融合</button>
+        <button data-style="editorial" onclick="setBuilderStyle('editorial')" class="builder-style-btn px-3 py-1.5 rounded-full border cursor-pointer btn-press font-medium">方案 B · 杂志纸感</button>
+        <span class="text-[var(--muted-foreground)] font-medium ml-2 mr-1">色调：</span>
+        <button data-tone="both" onclick="setBuilderTone('both')" class="builder-tone-btn px-3 py-1.5 rounded-full border cursor-pointer btn-press">浅白 + 深黑双适配</button>
+        <button data-tone="light" onclick="setBuilderTone('light')" class="builder-tone-btn px-3 py-1.5 rounded-full border cursor-pointer btn-press">仅浅白</button>
+        <button data-tone="dark" onclick="setBuilderTone('dark')" class="builder-tone-btn px-3 py-1.5 rounded-full border cursor-pointer btn-press">仅深黑</button>
+      </div>
+      <div id="builderChips" class="flex flex-wrap gap-2"></div>
+      <pre id="generatedPromptBox" class="w-full rounded-xl p-4 text-xs leading-relaxed whitespace-pre-wrap break-words bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] font-sans"></pre>
+    </section>
+
+    <footer class="text-center text-xs text-[var(--muted-foreground)] pb-2">
+      开源协议 MIT · 收录于 <a class="underline" href="https://github.com/erenyeagerfreedo-eng/ambient-editorial-ui">ambient-editorial-ui</a>
+    </footer>
+  </div>
+
+  <div id="copyToast" class="copy-toast opacity-0 pointer-events-none px-4 py-2 rounded-full text-xs font-medium bg-[var(--foreground)] text-[var(--background)] shadow-lg">已复制到剪贴板</div>
+
+  <script>
+    const TERMS = [
+      { id: 1, zh: '沉浸氛围光晕 + 状态栏穿透', en: 'Ambient Aurora Glow · Edge-to-Edge Bleeding', plain: '去掉顶部的硬边深色矩形框，让几团低饱和度柔光直接从手机时间/电量栏后面漫出来，往下自然褪色融进页面底色。', spec: '3 团径向渐变 · 顶部透明度 25%–40% · 底部 48%→100% 线性褪色至画布底色', aiPrompt: '使用 Edge-to-Edge 穿透状态栏的沉浸氛围光晕（Ambient Aurora Glow）：顶部叠加 2–3 团低饱和径向渐变并向下平滑褪色进画布底色，禁止出现硬切深色矩形头部块。' },
+      { id: 2, zh: '单焦点主按钮 + 无框主角区', en: 'Single Focal Point · Open Hero Canvas', plain: '核心标题和按钮直接“浮”在柔光背景上，不再关进盒子里；全屏只保留一个高对比度实心主按钮，眼睛打开一秒就知道先点哪。', spec: '全屏仅 1 个高对比主按钮（54dp 墨色/反白圆钮）· 零多余说明小字', aiPrompt: '核心主角区直接浮于氛围背景上（Open Hero），遵循单焦点原则（Single Focal Point）：全屏仅保留 1 个高对比度实心主按钮，禁止并排堆砌多个粗重药丸按钮。' },
+      { id: 3, zh: '渐进式信息披露 · 降权微徽章', en: 'Progressive Disclosure · De-emphasized Badge', plain: '不常用的功能或辅助提示（比如“复盘 3”“换一期”）别占一整行抢风头，缩成右上角或标题下方轻量半透明的小徽章。', spec: '高度 28–32dp · 半透明白底 · 11.5–12sp 中等字重', aiPrompt: '严格执行渐进式信息披露（Progressive Disclosure）：将次要操作（如复盘计数、换一批、辅助入口）降权收束为顶部轻量半透明微徽章或低对比度小胶囊。' },
+      { id: 4, zh: '轻玻璃拟态 + 顶部微高光边缘', en: 'Translucent Surface · Specular Rim', plain: '卡片别画一圈灰黑描边，而是做成微微透出底色的半透明面板，只在边缘打一层极细（0.5px）的白色微高光，像真的磨砂玻璃被顶光照到一样。', spec: '浅色白底 76% 透明 / 深色白底 7.5% 透明 · 0.5px 顶部白色高光边 · 0° 回正', aiPrompt: '所有卡片严格回正 0°，采用半透明轻玻璃表面（Translucent Surface）并仅加 0.5px 极淡白色高光边（Specular Rim），禁止使用生硬的深灰/黑色 1px 描边。' },
+      { id: 5, zh: '大半径漫射软阴影 + 色调分层', en: 'Diffuse Ambient Shadow · Tonal Elevation', plain: '层次感不是靠“黑影”画出来的，而是靠极微弱的底色明暗差，加上范围很大、颜色极淡（≤10%）的柔影，让元素像是轻轻悬浮着。', spec: '浅色阴影：blur 28px · y +12px · opacity 6%–10%（深色靠色调差不靠黑影）', aiPrompt: '使用色调分层（Tonal Elevation）与大半径低透明度漫射软阴影（Diffuse Ambient Shadow，blur ≥ 24px、opacity ≤ 10%），禁止脏黑紧贴投影。' },
+      { id: 6, zh: '去盒化列表 + 极细发丝分割线', en: 'Frameless Layout · Hairline Divider', plain: '底部列表别再套一层白色大盒子（“灰底套白盒再套灰线”像系统设置页），直接把文字印在画布上，只用一条几乎看不见的 0.5px 细线分隔。', spec: '去掉外层包裹卡片 · 仅 0.5px 低透明分割线（7%–8% 不透明度）', aiPrompt: '列表区全面去盒化（Frameless / De-boxed Layout）：去掉外层白底圆角包裹框，内容直接铺在页面画布上，仅用 0.5px 极低透明发丝分割线（Hairline Divider）区隔条目。' }
+    ];
+    const EDITORIAL_TERM = { id: 7, zh: '暖宣纸底 + 印刷分割线 + 衬线排版（方案 B）', en: 'Archival Paper · Editorial Rules · Serif Display', plain: '如果你想做像 Kinfolk / Apple Journal 那种耐看的杂志感，把纯白改成暖灰宣纸色，标题换衬线体，模块之间只用 0.7px 印刷细线划分。', spec: '浅底 #F6F4EF / 深底 #111214 · 0.7px 细线 · Serif 标题 + Monospace 眉标', aiPrompt: '采用静谧杂志纸感（Quiet Editorial）：暖灰宣纸底色 #F6F4EF（深色哑光炭黑 #111214），用 Serif 衬线大标题搭配 Monospace 眉标，模块间只用 0.7px 印刷细线（Editorial Rules）与留白分层。' };
+    const state = { phoneTheme: 'light', activeHotspot: 1, builderStyle: 'aurora', builderTone: 'both', selectedIds: new Set([1, 2, 3, 4, 5, 6]) };
+    let toastTimer;
+    function copyText(text, label = '已复制到剪贴板') {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+      else fallbackCopy(text);
+      const el = document.getElementById('copyToast');
+      el.textContent = label; el.style.opacity = '1'; el.style.transform = 'translate(-50%, 0)';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translate(-50%, 8px)'; }, 1700);
+    }
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (_) {} document.body.removeChild(ta);
+    }
+    function setPhoneTheme(t) { state.phoneTheme = t; renderAnatomy(); }
+    function selectHotspot(id) { state.activeHotspot = id; renderAnatomy(); }
+    function setBuilderStyle(s) { state.builderStyle = s; renderBuilder(); }
+    function setBuilderTone(t) { state.builderTone = t; renderBuilder(); }
+    function toggleBuilderChip(id) { if (state.selectedIds.has(id)) state.selectedIds.delete(id); else state.selectedIds.add(id); renderBuilder(); }
+    function renderAnatomy() {
+      const isDark = state.phoneTheme === 'dark';
+      const lBtn = document.getElementById('themeLightBtn'), dBtn = document.getElementById('themeDarkBtn');
+      [lBtn, dBtn].forEach(b => { b.style.background = 'transparent'; b.style.color = 'var(--muted-foreground)'; });
+      const activeTBtn = isDark ? dBtn : lBtn;
+      activeTBtn.style.background = 'var(--primary)'; activeTBtn.style.color = 'var(--primary-foreground)';
+      document.getElementById('hotspotPills').innerHTML = TERMS.map(t => {
+        const act = t.id === state.activeHotspot;
+        return `<button onclick="selectHotspot(${t.id})" class="px-2.5 py-1 rounded-full text-xs font-medium cursor-pointer btn-press border" style="background:${act ? 'var(--primary)' : 'var(--background)'}; color:${act ? 'var(--primary-foreground)' : 'var(--muted-foreground)'}; border-color:${act ? 'var(--primary)' : 'var(--border)'};">${t.id}. ${t.zh.split(' + ')[0]}</button>`;
+      }).join('');
+      const p = isDark
+        ? { bg: '#0A0D14', ink: '#F3F6FB', muted: '#9AA6BE', subtle: '#68748E', glass: 'rgba(255,255,255,0.08)', glassStrong: 'rgba(255,255,255,0.13)', rim: 'rgba(255,255,255,0.16)', line: 'rgba(255,255,255,0.09)', accent: '#7EB3FF', playBg: '#F3F6FB', playInk: '#0A0D14', a1: 'rgba(56,114,232,0.44)', a2: 'rgba(116,198,212,0.28)' }
+        : { bg: '#F5F6FA', ink: '#111622', muted: '#5D667A', subtle: '#8B94A7', glass: 'rgba(255,255,255,0.78)', glassStrong: 'rgba(255,255,255,0.92)', rim: 'rgba(255,255,255,0.96)', line: 'rgba(17,22,34,0.08)', accent: '#2B5CE6', playBg: '#111622', playInk: '#FFFFFF', a1: 'rgba(147,190,255,0.62)', a2: 'rgba(254,215,180,0.48)' };
+      const hl = id => state.activeHotspot === id ? 'highlighted' : '';
+      const dot = (id, top, left, right) => {
+        const act = state.activeHotspot === id;
+        const pos = right !== undefined ? `top:${top}; right:${right};` : `top:${top}; left:${left};`;
+        return `<button onclick="selectHotspot(${id})" class="hotspot-dot ${act ? 'active' : ''}" style="${pos} background:${act ? '#2B5CE6' : '#FFFFFF'}; color:${act ? '#FFFFFF' : '#111622'}; border:1.5px solid #2B5CE6;">${id}</button>`;
+      };
+      document.getElementById('anatomyPhoneHost').innerHTML = `
+        <div class="w-full h-full rounded-[34px] overflow-hidden relative flex flex-col" style="background:${p.bg}; color:${p.ink};">
+          <div class="anatomy-zone ${hl(1)} absolute top-0 left-0 right-0 h-[250px] pointer-events-none" style="border-radius:34px 34px 12px 12px;">
+            <div class="absolute -top-14 -left-10 w-[230px] h-[200px] rounded-full" style="background:radial-gradient(circle, ${p.a1} 0%, transparent 72%); filter:blur(24px);"></div>
+            <div class="absolute -top-10 -right-12 w-[210px] h-[190px] rounded-full" style="background:radial-gradient(circle, ${p.a2} 0%, transparent 72%); filter:blur(28px);"></div>
+            <div class="absolute inset-0" style="background:linear-gradient(180deg, transparent 42%, ${p.bg} 100%);"></div>
+          </div>
+          <div class="flex items-center justify-between px-5 pt-3 pb-1 text-[10.5px] font-semibold relative z-10">
+            <span>08:42</span><span class="w-14 h-3.5 rounded-full bg-black/85"></span><span class="font-mono text-[9.5px]">5G · 82%</span>
+          </div>
+          <div class="flex-1 px-4 pt-2 flex flex-col relative z-10">
+            <div class="flex items-center justify-between">
+              <span class="text-[9.5px] font-mono tracking-[0.12em]" style="color:${p.muted};">TUE · DEC 30</span>
+              <div class="anatomy-zone ${hl(3)} flex items-center gap-1 rounded-full">
+                <span class="px-2.5 py-1 rounded-full text-[10px] font-medium" style="background:${p.glassStrong}; border:0.5px solid ${p.rim};">复盘 <strong style="color:${p.accent};">3</strong></span>
+                <span class="w-6 h-6 rounded-full flex items-center justify-center text-[10px]" style="background:${p.glass}; border:0.5px solid ${p.rim};">⚙</span>
+              </div>
+            </div>
+            <div class="text-[23px] font-bold tracking-tight mt-2">Good morning</div>
+            <div class="anatomy-zone ${hl(2)} mt-5 mb-5 p-2 rounded-2xl">
+              <div class="text-[9px] font-mono tracking-[0.12em]" style="color:${p.muted};">ECHO FM · BELLA & GEORGE</div>
+              <div class="flex items-center justify-between gap-2 mt-1">
+                <div><div class="text-[18px] font-semibold leading-tight">Why Small Wins Stick</div><div class="text-[10.5px] mt-0.5" style="color:${p.muted};">06:20 · 双人自然对谈</div></div>
+                <div class="w-11 h-11 rounded-full flex items-center justify-center shrink-0 text-sm" style="background:${p.playBg}; color:${p.playInk}; box-shadow:0 12px 24px -10px rgba(15,23,42,0.34);">▶</div>
+              </div>
+              <div class="mt-2.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-medium" style="background:${p.glassStrong}; border:0.5px solid ${p.rim};"><span style="color:${p.accent};">✦</span> 换一期</div>
+            </div>
+            <div class="anatomy-zone ${hl(5)} rounded-[26px] p-0.5">
+              <div class="grid grid-cols-2 gap-2.5">
+                <div class="anatomy-zone ${hl(4)} rounded-[22px] p-3 h-[116px] flex flex-col justify-between" style="background:${p.glass}; border:0.7px solid ${p.rim}; box-shadow:0 14px 30px -16px rgba(15,23,42,0.22);">
+                  <div class="flex justify-between text-[10px]"><span style="color:${p.muted};">今日听懂</span><span class="font-mono font-semibold" style="color:${p.accent};">4.2h</span></div>
+                  <div class="flex items-center gap-2">
+                    <div class="w-11 h-11 rounded-full flex items-center justify-center text-[10px] font-semibold" style="border:3.5px solid ${p.accent}; border-right-color:rgba(43,92,230,0.16);">6m</div>
+                    <div class="text-[9.5px] leading-snug" style="color:${p.muted};"><div style="color:${p.ink}; font-weight:600;">目标 10m</div><div>坚持 5 天</div></div>
+                  </div>
+                </div>
+                <div class="rounded-[22px] h-[116px] relative overflow-hidden" style="background:linear-gradient(135deg,#2B425E,#6C849A 45%,#E0B462 100%); box-shadow:0 16px 32px -16px rgba(15,23,42,0.34);">
+                  <div class="absolute inset-0" style="background:linear-gradient(180deg, transparent 48%, rgba(15,18,22,0.68) 100%);"></div>
+                  <span class="absolute top-2 right-2 px-2 py-0.5 rounded-full text-[9px] text-white" style="background:rgba(0,0,0,0.42);">📷 直拍</span>
+                  <div class="absolute bottom-2 left-2.5 text-white text-[10.5px] font-semibold">ginkgo tree</div>
+                </div>
+              </div>
+            </div>
+            <div class="anatomy-zone ${hl(6)} mt-5 p-1.5 rounded-xl">
+              <div class="flex justify-between text-[11px] font-semibold mb-1.5"><span>最近收下的表达</span><span class="text-[9.5px] font-normal" style="color:${p.subtle};">全部 (12)</span></div>
+              ${[['ginkgo tree','银杏树'],['cirrus clouds','卷云'],['golden hour','日落黄金时刻']].map(([w,z], i) => `
+                <div class="flex items-center justify-between py-2 ${i < 2 ? 'border-b' : ''}" style="border-color:${p.line};">
+                  <div><div class="text-[11.5px] font-medium">${w}</div><div class="text-[9.5px]" style="color:${p.muted};">${z}</div></div>
+                  <span class="text-[10px]" style="color:${p.muted};">🔊</span>
+                </div>`).join('')}
+            </div>
+          </div>
+          ${dot(1, '68px', '14px')}${dot(3, '46px', undefined, '86px')}${dot(2, '156px', undefined, '14px')}${dot(4, '294px', '10px')}${dot(5, '398px', undefined, '14px')}${dot(6, '446px', undefined, '12px')}
+        </div>`;
+      const cur = TERMS.find(t => t.id === state.activeHotspot) || TERMS[0];
+      document.getElementById('anatomyDetailHost').innerHTML = `
+        <div class="rounded-2xl p-5 bg-[var(--background)] border border-[var(--border)] space-y-4">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)]">${cur.id}</span>
+            <div><h3 class="text-base sm:text-lg font-semibold leading-tight">${cur.zh}</h3><div class="text-xs font-mono text-[var(--muted-foreground)] mt-0.5">${cur.en}</div></div>
+          </div>
+          <p class="text-sm leading-relaxed text-[var(--foreground)]">${cur.plain}</p>
+          <div class="rounded-xl p-3 bg-[var(--card)] border border-[var(--card-border)]">
+            <div class="text-xs font-medium text-[var(--muted-foreground)] mb-1">可直接照抄的设计参数</div>
+            <div class="text-xs font-mono text-[var(--foreground)]">${cur.spec}</div>
+          </div>
+          <div class="rounded-xl p-3.5 bg-[var(--card)] border border-[var(--border)] space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-medium text-[var(--muted-foreground)]">直接复制这句发给 AI</span>
+              <button onclick="copyText(TERMS[${cur.id - 1}].aiPrompt, '已复制描述')" class="px-3 py-1 rounded-full text-xs font-semibold cursor-pointer btn-press bg-[var(--primary)] text-[var(--primary-foreground)]">复制这句</button>
+            </div>
+            <p class="text-xs leading-relaxed text-[var(--foreground)]">${cur.aiPrompt}</p>
+          </div>
+        </div>`;
+    }
+    function microMock(id) {
+      if (id === 1) return {
+        bad: `<div class="h-[118px] rounded-xl overflow-hidden bg-[#F1F1F3] flex flex-col"><div class="h-5 px-3 flex items-center justify-between text-[9px] text-zinc-700 bg-white border-b border-zinc-200"><span>08:42</span><span>82%</span></div><div class="m-2.5 p-3 rounded-xl text-white" style="background:#0F1E3A;"><div class="text-[11px] font-semibold">ECHO FM</div><div class="text-[9px] text-white/60">硬切深蓝方块贴膏药</div></div></div>`,
+        good: `<div class="h-[118px] rounded-xl overflow-hidden relative flex flex-col" style="background:#F5F6FA;"><div class="absolute -top-6 -left-6 w-32 h-24 rounded-full" style="background:radial-gradient(circle, rgba(147,190,255,0.75) 0%, transparent 72%); filter:blur(14px);"></div><div class="absolute -top-6 -right-6 w-28 h-24 rounded-full" style="background:radial-gradient(circle, rgba(254,215,180,0.62) 0%, transparent 72%); filter:blur(16px);"></div><div class="h-5 px-3 flex items-center justify-between text-[9px] text-[#111622] relative z-10"><span>08:42</span><span>82%</span></div><div class="px-3 pt-4 relative z-10"><div class="text-[10px] font-mono text-[#5D667A]">ECHO FM</div><div class="text-[13px] font-semibold text-[#111622]">柔光穿透状态栏</div></div></div>`
+      };
+      if (id === 2) return {
+        bad: `<div class="h-[118px] rounded-xl bg-[#F2F2F5] p-3 flex flex-col justify-center gap-2"><div class="grid grid-cols-2 gap-2"><div class="h-8 rounded-full bg-zinc-900 text-white text-[10px] font-semibold flex items-center justify-center">✦ 生成播客</div><div class="h-8 rounded-full bg-white border border-zinc-300 text-zinc-900 text-[10px] font-semibold flex items-center justify-center">复盘 3</div></div><div class="grid grid-cols-2 gap-2"><div class="h-8 rounded-full bg-blue-600 text-white text-[10px] font-semibold flex items-center justify-center">开始听</div><div class="h-8 rounded-full bg-emerald-600 text-white text-[10px] font-semibold flex items-center justify-center">去拍照</div></div></div>`,
+        good: `<div class="h-[118px] rounded-xl bg-[#F5F6FA] px-3.5 flex items-center justify-between relative overflow-hidden"><div class="absolute -top-6 right-0 w-28 h-24 rounded-full" style="background:radial-gradient(circle, rgba(147,190,255,0.45) 0%, transparent 72%); filter:blur(14px);"></div><div class="relative z-10"><div class="text-[12.5px] font-semibold text-[#111622]">Why Small Wins Stick</div><div class="text-[9.5px] text-[#5D667A] mt-0.5">只留一个视线焦点</div></div><div class="w-11 h-11 rounded-full bg-[#111622] text-white flex items-center justify-center relative z-10 shrink-0" style="box-shadow:0 10px 22px -8px rgba(17,22,34,0.4);">▶</div></div>`
+      };
+      if (id === 3) return {
+        bad: `<div class="h-[118px] rounded-xl bg-[#F2F2F5] p-3 flex flex-col justify-between"><div class="text-[11px] font-semibold text-zinc-900">Good morning</div><div class="flex gap-1.5"><div class="flex-1 h-9 rounded-full bg-zinc-900 text-white text-[10px] flex items-center justify-center">生成双人播客</div><div class="px-3 h-9 rounded-full bg-white border border-zinc-300 text-zinc-800 text-[10px] flex items-center">复盘 3</div></div><div class="text-[9px] text-zinc-500">中部塞满按钮，打断阅读节奏</div></div>`,
+        good: `<div class="h-[118px] rounded-xl bg-[#F5F6FA] p-3 flex flex-col justify-between relative overflow-hidden"><div class="absolute inset-0" style="background:radial-gradient(circle at 20% 0%, rgba(147,190,255,0.38), transparent 60%);"></div><div class="flex items-center justify-between relative z-10"><span class="text-[9px] font-mono text-[#5D667A]">TUE · DEC 30</span><span class="px-2 py-0.5 rounded-full text-[9.5px] font-medium bg-white/85 text-[#111622]" style="border:0.5px solid rgba(255,255,255,0.9);">复盘 <strong style="color:#2B5CE6;">3</strong></span></div><div class="text-[14px] font-bold text-[#111622] relative z-10">Good morning</div><div class="text-[9px] text-[#5D667A] relative z-10">次要入口安静躲进角落</div></div>`
+      };
+      if (id === 4) return {
+        bad: `<div class="h-[118px] rounded-xl bg-[#F1F1F3] flex items-center justify-center p-3"><div class="w-full h-full rounded-2xl bg-white p-3 flex flex-col justify-between" style="border:1.5px solid #9CA3AF; transform:rotate(2deg);"><div class="text-[10.5px] font-semibold text-zinc-800">硬描边 + 歪 2°</div><div class="text-[9px] text-zinc-500">像贴纸和线框草图</div></div></div>`,
+        good: `<div class="h-[118px] rounded-xl flex items-center justify-center p-3 relative overflow-hidden" style="background:linear-gradient(135deg,#E7EEFA,#F5F6FA 55%,#FCEEE0);"><div class="w-full h-full rounded-2xl p-3 flex flex-col justify-between" style="background:rgba(255,255,255,0.72); backdrop-filter:blur(10px); border:0.6px solid rgba(255,255,255,0.95); box-shadow:0 12px 26px -14px rgba(15,23,42,0.18);"><div class="text-[10.5px] font-semibold text-[#111622]">0° 回正 · 轻玻璃高光边</div><div class="text-[9px] text-[#5D667A]">透出底色，只亮顶部极细边缘</div></div></div>`
+      };
+      if (id === 5) return {
+        bad: `<div class="h-[118px] rounded-xl bg-[#F4F4F6] flex items-center justify-center p-4"><div class="w-full h-[76px] rounded-2xl bg-white p-3 flex items-center text-[10.5px] font-medium text-zinc-800" style="box-shadow:0 3px 6px rgba(0,0,0,0.34);">又黑又紧贴的脏阴影</div></div>`,
+        good: `<div class="h-[118px] rounded-xl bg-[#F5F6FA] flex items-center justify-center p-4"><div class="w-full h-[76px] rounded-2xl bg-white/95 p-3 flex items-center text-[10.5px] font-medium text-[#111622]" style="box-shadow:0 18px 36px -14px rgba(15,23,42,0.16), 0 4px 10px -6px rgba(15,23,42,0.06);">大半径低透明 · 像轻轻浮起</div></div>`
+      };
+      if (id === 6) return {
+        bad: `<div class="h-[118px] rounded-xl bg-[#EFEFEF] p-3 flex flex-col justify-center"><div class="rounded-xl bg-white border border-zinc-300 overflow-hidden text-[10px] text-zinc-800"><div class="px-3 py-2 border-b border-zinc-300">ginkgo tree · 银杏树</div><div class="px-3 py-2 border-b border-zinc-300">cirrus clouds · 卷云</div><div class="px-3 py-2">套白盒像系统设置页</div></div></div>`,
+        good: `<div class="h-[118px] rounded-xl bg-[#F5F6FA] px-3.5 py-2 flex flex-col justify-center text-[10px] text-[#111622]"><div class="py-2 border-b" style="border-color:rgba(17,22,34,0.08);"><strong>ginkgo tree</strong> <span class="text-[#5D667A]">· 银杏树</span></div><div class="py-2 border-b" style="border-color:rgba(17,22,34,0.08);"><strong>cirrus clouds</strong> <span class="text-[#5D667A]">· 卷云</span></div><div class="py-2 text-[#5D667A]">无外框 + 0.5px 发丝线呼吸感</div></div>`
+      };
+      return {
+        bad: `<div class="h-[118px] rounded-xl bg-white border border-zinc-200 p-3 flex flex-col justify-between"><div class="text-[12px] font-bold text-zinc-900">Good morning</div><div class="h-10 rounded-lg bg-blue-500 text-white text-[10px] flex items-center justify-center">冰冷纯白 + 亮蓝按钮</div><div class="text-[9px] text-zinc-500">像普通模板后台</div></div>`,
+        good: `<div class="h-[118px] rounded-xl paper-grain-light p-3 flex flex-col justify-between border border-[#1C1917]/15"><div class="text-[8.5px] font-mono tracking-[0.14em] text-[#666057] pb-1 border-b border-[#1C1917]/20">TUE · DEC 30 · NO.142</div><div class="serif text-[16px] text-[#1C1917] leading-none">Good morning</div><div class="text-[9px] text-[#9A5B2A] font-mono">暖宣纸 + 衬线 + 0.7px 印刷线</div></div>`
+      };
+    }
+    function renderComparisons() {
+      const all = [...TERMS, EDITORIAL_TERM];
+      document.getElementById('comparisonsGrid').innerHTML = all.map(item => {
+        const mock = microMock(item.id);
+        return `<article class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 flex flex-col gap-3">
+          <div><h3 class="text-sm font-semibold">${item.id <= 6 ? `${item.id}. ` : '彩蛋 · '}${item.zh}</h3><div class="text-xs font-mono text-[var(--muted-foreground)] mt-0.5">${item.en}</div></div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="space-y-1"><span class="text-xs font-medium text-[var(--error)]">❌ AI 味反例</span>${mock.bad}</div>
+            <div class="space-y-1"><span class="text-xs font-medium text-[var(--success)]">✅ 高级感正例</span>${mock.good}</div>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${item.plain}</p>
+          <div class="flex items-center justify-between gap-2 pt-2 border-t border-[var(--card-border)]">
+            <span class="text-xs font-mono text-[var(--muted-foreground)] truncate">${item.spec}</span>
+            <button onclick="copyPromptById(${item.id})" class="px-3 py-1.5 rounded-full text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] cursor-pointer btn-press shrink-0">复制描述</button>
+          </div>
+        </article>`;
+      }).join('');
+    }
+    function copyPromptById(id) {
+      const found = [...TERMS, EDITORIAL_TERM].find(x => x.id === id);
+      if (found) copyText(found.aiPrompt, `已复制第 ${id} 项描述`);
+    }
+    function buildPromptString() {
+      const styleHead = state.builderStyle === 'aurora'
+        ? '请将界面重设计为【沉浸氛围光晕流（Ambient Aurora Glow）】，整体参考 Apple Music / Endel 的通透克制质感。'
+        : '请将界面重设计为【静谧杂志纸感流（Quiet Editorial）】，暖灰宣纸底 #F6F4EF（深色哑光炭黑 #111214），参考 Kinfolk / Apple Journal 的印刷刊物质感。';
+      const toneLine = state.builderTone === 'both'
+        ? '同时完整适配浅白与深黑双模式，保证状态栏、画布、浮层与弹窗色调 2×2 全联动。'
+        : state.builderTone === 'light' ? '主色调为柔和浅白模式。' : '主色调为深邃低饱和深黑模式。';
+      const rules = TERMS.filter(t => state.selectedIds.has(t.id)).map((t, i) => `${i + 1}. ${t.aiPrompt}`);
+      if (state.builderStyle === 'editorial') rules.push(`${rules.length + 1}. ${EDITORIAL_TERM.aiPrompt}`);
+      return [styleHead, toneLine, '', '具体执行要求：', ...rules].join('\n');
+    }
+    function renderBuilder() {
+      document.querySelectorAll('.builder-style-btn').forEach(b => {
+        const act = b.dataset.style === state.builderStyle;
+        b.style.background = act ? 'var(--primary)' : 'var(--background)'; b.style.color = act ? 'var(--primary-foreground)' : 'var(--foreground)'; b.style.borderColor = act ? 'var(--primary)' : 'var(--border)';
+      });
+      document.querySelectorAll('.builder-tone-btn').forEach(b => {
+        const act = b.dataset.tone === state.builderTone;
+        b.style.background = act ? 'var(--primary)' : 'var(--background)'; b.style.color = act ? 'var(--primary-foreground)' : 'var(--foreground)'; b.style.borderColor = act ? 'var(--primary)' : 'var(--border)';
+      });
+      document.getElementById('builderChips').innerHTML = TERMS.map(t => {
+        const on = state.selectedIds.has(t.id);
+        return `<button onclick="toggleBuilderChip(${t.id})" class="px-3 py-1.5 rounded-full text-xs font-medium border cursor-pointer btn-press" style="background:${on ? 'var(--primary)' : 'var(--background)'}; color:${on ? 'var(--primary-foreground)' : 'var(--muted-foreground)'}; border-color:${on ? 'var(--primary)' : 'var(--border)'};">${on ? '✓ ' : '+ '}${t.zh.split(' + ')[0]}</button>`;
+      }).join('');
+      document.getElementById('generatedPromptBox').textContent = buildPromptString();
+    }
+    function copyGeneratedPrompt() { copyText(buildPromptString(), '整段提示词已复制，可直接发给任意 AI'); }
+    renderAnatomy(); renderComparisons(); renderBuilder();
+  </script>
+</body>
+</html>
